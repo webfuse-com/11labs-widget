@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Voice Agent</title>
+  <style>
+    html, body {
+      width: 420px;
+      height: 750px;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div id="widget"></div>
+  <script src="https://unpkg.com/@elevenlabs/convai-widget-embed@beta" async type="text/javascript"></script>
+  <script>
+    // Detach popup so it can be repositioned freely
+    browser.browserAction.detachPopup();
+
+    // Resize to fit the widget
+    browser.browserAction.resizePopup(420, 750);
+
+    // Style: transparent background, position bottom-right
+    browser.browserAction.setPopupStyles({
+      backgroundColor: 'transparent',
+      bottom: '20px',
+      right: '20px',
+      top: 'auto',
+      left: 'auto',
+      boxShadow: 'none',
+      border: 'none',
+      borderRadius: '0'
+    });
+
+    (async function() {
+      // Get session ID from Webfuse
+      let sessionId = 'unknown';
+      try {
+        const info = await browser.webfuseSession.getSessionInfo();
+        console.log('Session info:', info);
+        if (info && info.sessionId) {
+          sessionId = info.sessionId;
+        }
+      } catch (e) {
+        console.warn('Could not get session ID:', e);
+      }
+
+      // Create widget with session ID as dynamic variable
+      const widget = document.createElement('elevenlabs-convai');
+      widget.setAttribute('agent-id', 'agent_7301kbys9bt4ed2ax6exjyqw5eq6');
+      widget.setAttribute('dynamic-variables', JSON.stringify({ session_id: sessionId }));
+      document.getElementById('widget').appendChild(widget);
+    })();
+  </script>
+</body>
+</html>

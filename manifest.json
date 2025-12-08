@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "ElevenLabs Voice Agent",
+  "version": "1.0.0",
+  "description": "ElevenLabs Conversational AI voice agent",
+  "host_permissions": [
+    "https://*.elevenlabs.io/*",
+    "wss://*.elevenlabs.io/*",
+    "ws://*.elevenlabs.io/*"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
