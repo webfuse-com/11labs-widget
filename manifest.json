@@ -3,6 +3,9 @@
   "name": "ElevenLabs Voice Agent",
   "version": "1.0.0",
   "description": "ElevenLabs Conversational AI voice agent",
+  "background": {
+    "service_worker": "background.js"
+  },
   "host_permissions": [
     "https://*.elevenlabs.io/*",
     "wss://*.elevenlabs.io/*",
