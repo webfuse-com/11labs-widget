@@ -19,42 +19,50 @@ function rotatePage(params) {
   var rotationDegrees = direction === 'counterclockwise' ? -degrees : degrees;
   var halfRotation = rotationDegrees / 2;
 
+  // Create a container for the 3D flip effect
+  var container = document.createElement('div');
+  container.id = '__elevenlabs_flip_container';
+  container.style.cssText =
+    'position: fixed;' +
+    'top: 0; left: 0;' +
+    'width: 100vw; height: 100vh;' +
+    'z-index: 999999;' +
+    'pointer-events: none;' +
+    'perspective: 1200px;';
+
   // Create the backface element with wires image
   var backface = document.createElement('div');
   backface.id = '__elevenlabs_backface';
   backface.style.cssText =
-    'position: fixed;' +
-    'top: 0; left: 0; right: 0; bottom: 0;' +
-    'width: 100vw; height: 100vh;' +
+    'position: absolute;' +
+    'top: 0; left: 0;' +
+    'width: 100%; height: 100%;' +
     'background-image: url(' + BACK_IMAGE_URL + ');' +
     'background-size: cover;' +
     'background-position: center;' +
-    'z-index: 999999;' +
-    'pointer-events: none;' +
     'backface-visibility: hidden;' +
     'transform: rotateY(180deg);';
+
+  container.appendChild(backface);
 
   // Inject animation styles
   var style = document.createElement('style');
   style.id = '__elevenlabs_rotate_style';
   style.textContent =
-    '@keyframes __elevenlabs_rotate_front {' +
+    '@keyframes __elevenlabs_rotate_body {' +
     '  0% { transform: perspective(1200px) rotateY(0deg); }' +
     '  50% { transform: perspective(1200px) rotateY(' + halfRotation + 'deg); }' +
     '  100% { transform: perspective(1200px) rotateY(0deg); }' +
     '}' +
     '@keyframes __elevenlabs_rotate_back {' +
-    '  0% { transform: perspective(1200px) rotateY(180deg); }' +
-    '  50% { transform: perspective(1200px) rotateY(' + (180 + halfRotation) + 'deg); }' +
-    '  100% { transform: perspective(1200px) rotateY(180deg); }' +
-    '}' +
-    'html.__elevenlabs_rotating {' +
-    '  transform-style: preserve-3d;' +
+    '  0% { transform: rotateY(180deg); }' +
+    '  50% { transform: rotateY(' + (180 + halfRotation) + 'deg); }' +
+    '  100% { transform: rotateY(180deg); }' +
     '}' +
     'body.__elevenlabs_rotating {' +
-    '  animation: __elevenlabs_rotate_front ' + duration + 'ms ease-in-out;' +
-    '  transform-origin: center center;' +
-    '  backface-visibility: hidden;' +
+    '  animation: __elevenlabs_rotate_body ' + duration + 'ms ease-in-out !important;' +
+    '  transform-origin: center center !important;' +
+    '  backface-visibility: hidden !important;' +
     '}' +
     '#__elevenlabs_backface {' +
     '  animation: __elevenlabs_rotate_back ' + duration + 'ms ease-in-out;' +
@@ -62,18 +70,16 @@ function rotatePage(params) {
     '}';
 
   document.head.appendChild(style);
-  document.body.parentElement.classList.add('__elevenlabs_rotating');
   document.body.classList.add('__elevenlabs_rotating');
-  document.body.appendChild(backface);
+  document.documentElement.appendChild(container);
 
   console.log('[ElevenLabs] Rotating page: ' + rotationDegrees + 'deg over ' + duration + 'ms');
 
   // Return promise that resolves when animation completes
   return new Promise(function(resolve) {
     setTimeout(function() {
-      document.body.parentElement.classList.remove('__elevenlabs_rotating');
       document.body.classList.remove('__elevenlabs_rotating');
-      backface.remove();
+      container.remove();
       style.remove();
       console.log('[ElevenLabs] Rotation complete');
       resolve({ success: true, duration: duration, degrees: rotationDegrees });
