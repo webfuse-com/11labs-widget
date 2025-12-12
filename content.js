@@ -125,11 +125,11 @@ browser.runtime.onMessage.addListener(function(message, sender) {
 
     executeEffect()
       .then(function(result) {
-        return window.webfuseRpc.postResult(unique_id, result);
+        return webfuse.rpc.postResult(unique_id, result);
       })
       .catch(function(error) {
         console.error('[ElevenLabs] Effect error:', error);
-        return window.webfuseRpc.postError(unique_id, error.message);
+        return webfuse.rpc.postError(unique_id, error.message);
       });
   })();
 
