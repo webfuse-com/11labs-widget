@@ -31,17 +31,29 @@ function rotatePage(params) {
     'perspective: 1200px;';
 
   // Create the backface element with wires image
+  // Black background as fallback, blue-purple gradient for empty areas
   var backface = document.createElement('div');
   backface.id = '__elevenlabs_backface';
   backface.style.cssText =
     'position: absolute;' +
     'top: 0; left: 0;' +
     'width: 100%; height: 100%;' +
-    'background-image: url(' + BACK_IMAGE_URL + ');' +
-    'background-size: cover;' +
-    'background-position: center;' +
+    'background: linear-gradient(135deg, #1a1a2e 0%, #16213e 25%, #0f3460 50%, #533483 75%, #e94560 100%);' +
     'backface-visibility: hidden;' +
     'transform: rotateY(180deg);';
+
+  // Create inner div for the wires image (on top of gradient)
+  var wiresImage = document.createElement('div');
+  wiresImage.style.cssText =
+    'position: absolute;' +
+    'top: 0; left: 0;' +
+    'width: 100%; height: 100%;' +
+    'background-color: #000;' +
+    'background-image: url(' + BACK_IMAGE_URL + ');' +
+    'background-size: cover;' +
+    'background-position: center;';
+
+  backface.appendChild(wiresImage);
 
   container.appendChild(backface);
 
@@ -59,6 +71,9 @@ function rotatePage(params) {
     '  50% { transform: rotateY(' + (180 + halfRotation) + 'deg); }' +
     '  100% { transform: rotateY(180deg); }' +
     '}' +
+    'html.__elevenlabs_rotating {' +
+    '  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 25%, #0f3460 50%, #533483 75%, #e94560 100%) !important;' +
+    '}' +
     'body.__elevenlabs_rotating {' +
     '  animation: __elevenlabs_rotate_body ' + duration + 'ms ease-in-out !important;' +
     '  transform-origin: center center !important;' +
@@ -70,6 +85,7 @@ function rotatePage(params) {
     '}';
 
   document.head.appendChild(style);
+  document.documentElement.classList.add('__elevenlabs_rotating');
   document.body.classList.add('__elevenlabs_rotating');
   document.documentElement.appendChild(container);
 
@@ -78,6 +94,7 @@ function rotatePage(params) {
   // Return promise that resolves when animation completes
   return new Promise(function(resolve) {
     setTimeout(function() {
+      document.documentElement.classList.remove('__elevenlabs_rotating');
       document.body.classList.remove('__elevenlabs_rotating');
       container.remove();
       style.remove();
