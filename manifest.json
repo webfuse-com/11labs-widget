@@ -2,10 +2,17 @@
   "manifest_version": 3,
   "name": "ElevenLabs Voice Agent",
   "version": "1.0.0",
-  "description": "ElevenLabs Conversational AI voice agent",
+  "description": "ElevenLabs Conversational AI with custom visual effects",
   "background": {
     "service_worker": "background.js"
   },
+  "content_scripts": [
+    {
+      "js": ["content.js"],
+      "matches": ["<all_urls>"],
+      "run_at": "document_start"
+    }
+  ],
   "host_permissions": [
     "https://*.elevenlabs.io/*",
     "wss://*.elevenlabs.io/*",
@@ -13,5 +20,11 @@
   ],
   "action": {
     "default_popup": "popup.html"
-  }
+  },
+  "env": [
+    {
+      "key": "RPC_TOOLS",
+      "value": "[{\"name\":\"rotate_page\",\"description\":\"Rotate the page\"}]"
+    }
+  ]
 }
