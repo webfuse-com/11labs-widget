@@ -1,24 +1,27 @@
 /**
  * ElevenLabs Extension Background Script
- * Listens for RPC calls and delegates custom effects to content script
+ * Listens for RPC calls via Webfuse session broadcast and delegates custom effects to content script
  */
 
 // Custom functions this extension handles
 var CUSTOM_FUNCTIONS = ['rotate_page'];
 
-// Listen for RPC broadcast messages
-browser.runtime.onMessage.addListener(function(message, sender) {
-  if (!message || message.type !== 'rpc_call') return;
-  if (CUSTOM_FUNCTIONS.indexOf(message.method) === -1) return;
+// Listen for Webfuse session broadcast messages (NOT browser.runtime.onMessage)
+browser.webfuseSession.on.addListener(function(message, sender) {
+  // Unwrap the message - Webfuse wraps it in a "message" property
+  var unwrapped = (message && message.message) ? message.message : message;
 
-  console.log('[ElevenLabs] Handling: ' + message.method);
+  if (!unwrapped || unwrapped.type !== 'rpc_call') return;
+  if (CUSTOM_FUNCTIONS.indexOf(unwrapped.method) === -1) return;
+
+  console.log('[ElevenLabs] Handling: ' + unwrapped.method);
 
   // Forward to content script
   browser.tabs.sendMessage(null, {
     type: 'execute_effect',
-    method: message.method,
-    params: message.parameters || {},
-    unique_id: message.unique_id
+    method: unwrapped.method,
+    params: unwrapped.parameters || {},
+    unique_id: unwrapped.unique_id
   });
 });
 
