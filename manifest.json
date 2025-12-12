@@ -24,7 +24,9 @@
   "env": [
     {
       "key": "RPC_TOOLS",
-      "value": "[{\"name\":\"rotate_page\",\"description\":\"Rotate the page\"}]"
+      "value": [
+        {"name": "rotate_page", "description": "Rotate the page"}
+      ]
     }
   ]
 }
