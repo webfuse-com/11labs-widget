@@ -104,13 +104,19 @@ function rotatePage(params) {
   });
 }
 
-// Listen for effect requests from background script
-browser.runtime.onMessage.addListener(function(message, sender) {
-  if (message.type !== 'execute_effect') return false;
+// Listen for effect requests via DOM event from RPC extension
+// The RPC extension's content script dispatches 'webfuse-rpc-execute' events
+window.addEventListener('webfuse-rpc-execute', function(event) {
+  var detail = event.detail;
+  var method = detail.method;
+  var params = detail.params;
+  var unique_id = detail.unique_id;
+  var rpc_config = detail.rpc_config;
 
-  var method = message.method;
-  var params = message.params;
-  var unique_id = message.unique_id;
+  // Only handle methods we know about
+  if (method !== 'rotate_page') {
+    return;
+  }
 
   console.log('[ElevenLabs] Executing: ' + method);
 
@@ -123,15 +129,40 @@ browser.runtime.onMessage.addListener(function(message, sender) {
       }
     };
 
+    // Post result via DOM event - RPC extension will forward to background script
+    // This avoids CORS issues since background scripts don't go through the proxy
+    var postResult = function(result) {
+      console.log('[ElevenLabs] Posting result via DOM event');
+      window.dispatchEvent(new CustomEvent('webfuse-rpc-result', {
+        detail: {
+          unique_id: unique_id,
+          status: 'success',
+          result: result,
+          rpc_config: rpc_config
+        }
+      }));
+    };
+
+    var postError = function(errorMsg) {
+      console.log('[ElevenLabs] Posting error via DOM event');
+      window.dispatchEvent(new CustomEvent('webfuse-rpc-result', {
+        detail: {
+          unique_id: unique_id,
+          status: 'error',
+          error: errorMsg,
+          rpc_config: rpc_config
+        }
+      }));
+    };
+
     executeEffect()
       .then(function(result) {
-        return webfuse.rpc.postResult(unique_id, result);
+        console.log('[ElevenLabs] Effect complete');
+        postResult(result);
       })
       .catch(function(error) {
         console.error('[ElevenLabs] Effect error:', error);
-        return webfuse.rpc.postError(unique_id, error.message);
+        postError(error.message);
       });
   })();
-
-  return false;
 });
