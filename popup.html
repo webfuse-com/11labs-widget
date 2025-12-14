@@ -18,19 +18,18 @@
   <div id="widget"></div>
   <script src="https://unpkg.com/@elevenlabs/convai-widget-embed@beta" async type="text/javascript"></script>
   <script>
-    // Detach popup so it can be repositioned freely
-    browser.browserAction.detachPopup();
-
     // Resize to fit the widget
     browser.browserAction.resizePopup(420, 750);
 
-    // Style: transparent background, position bottom-right
+    // Position bottom-right
+    browser.browserAction.setPopupPosition({
+      bottom: '20px',
+      right: '20px'
+    });
+
+    // Style: transparent background, no border/shadow
     browser.browserAction.setPopupStyles({
       backgroundColor: 'transparent',
-      bottom: '20px',
-      right: '20px',
-      top: 'auto',
-      left: 'auto',
       boxShadow: 'none',
       border: 'none',
       borderRadius: '0'

@@ -9,4 +9,4 @@ var CUSTOM_FUNCTIONS = ['rotate_page'];
 console.log('[ElevenLabs] Extension loaded, handling:', CUSTOM_FUNCTIONS);
 
 // Open popup on load
-browser.browserAction.openPopup().catch(function() {});
+browser.browserAction.openPopup();

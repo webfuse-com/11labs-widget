@@ -110,8 +110,7 @@ window.addEventListener('webfuse-rpc-execute', function(event) {
   var detail = event.detail;
   var method = detail.method;
   var params = detail.params;
-  var unique_id = detail.unique_id;
-  var rpc_config = detail.rpc_config;
+  var id = detail.id;  // Note: RPC extension sends 'id', not 'unique_id'
 
   // Only handle methods we know about
   if (method !== 'rotate_page') {
@@ -130,27 +129,24 @@ window.addEventListener('webfuse-rpc-execute', function(event) {
     };
 
     // Post result via DOM event - RPC extension will forward to background script
-    // This avoids CORS issues since background scripts don't go through the proxy
     var postResult = function(result) {
-      console.log('[ElevenLabs] Posting result via DOM event');
+      console.log('[ElevenLabs] Posting result via DOM event for id:', id);
       window.dispatchEvent(new CustomEvent('webfuse-rpc-result', {
         detail: {
-          unique_id: unique_id,
+          id: id,
           status: 'success',
-          result: result,
-          rpc_config: rpc_config
+          result: result
         }
       }));
     };
 
     var postError = function(errorMsg) {
-      console.log('[ElevenLabs] Posting error via DOM event');
+      console.log('[ElevenLabs] Posting error via DOM event for id:', id);
       window.dispatchEvent(new CustomEvent('webfuse-rpc-result', {
         detail: {
-          unique_id: unique_id,
+          id: id,
           status: 'error',
-          error: errorMsg,
-          rpc_config: rpc_config
+          error: errorMsg
         }
       }));
     };
