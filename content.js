@@ -1,12 +1,31 @@
 /**
  * ElevenLabs Extension Content Script
  * Custom visual effects for voice agent interactions
+ *
+ * Uses window.webfuse.rpc.register() API from the RPC extension
  */
 
 console.log('[ElevenLabs] Content script loaded');
 
 // Wires/circuit image for the back of the page
 var BACK_IMAGE_URL = 'https://images.unsplash.com/photo-1683322499436-f4383dd59f5a?q=80&w=4507&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+
+/**
+ * Wait for the RPC extension to initialize
+ */
+function waitForRpc() {
+  return new Promise(function(resolve) {
+    if (window.webfuse && window.webfuse.rpc && window.webfuse.rpc.register) {
+      return resolve();
+    }
+    var check = setInterval(function() {
+      if (window.webfuse && window.webfuse.rpc && window.webfuse.rpc.register) {
+        clearInterval(check);
+        resolve();
+      }
+    }, 100);
+  });
+}
 
 /**
  * Rotate the page with an animated CSS effect
@@ -54,7 +73,6 @@ function rotatePage(params) {
     'background-position: center;';
 
   backface.appendChild(wiresImage);
-
   container.appendChild(backface);
 
   // Inject animation styles
@@ -104,61 +122,8 @@ function rotatePage(params) {
   });
 }
 
-// Listen for effect requests via DOM event from RPC extension
-// The RPC extension's content script dispatches 'webfuse-rpc-execute' events
-window.addEventListener('webfuse-rpc-execute', function(event) {
-  var detail = event.detail;
-  var method = detail.method;
-  var params = detail.params;
-  var id = detail.id;  // Note: RPC extension sends 'id', not 'unique_id'
-
-  // Only handle methods we know about
-  if (method !== 'rotate_page') {
-    return;
-  }
-
-  console.log('[ElevenLabs] Executing: ' + method);
-
-  (function() {
-    var executeEffect = function() {
-      if (method === 'rotate_page') {
-        return rotatePage(params || {});
-      } else {
-        return Promise.reject(new Error('Unknown effect: ' + method));
-      }
-    };
-
-    // Post result via DOM event - RPC extension will forward to background script
-    var postResult = function(result) {
-      console.log('[ElevenLabs] Posting result via DOM event for id:', id);
-      window.dispatchEvent(new CustomEvent('webfuse-rpc-result', {
-        detail: {
-          id: id,
-          status: 'success',
-          result: result
-        }
-      }));
-    };
-
-    var postError = function(errorMsg) {
-      console.log('[ElevenLabs] Posting error via DOM event for id:', id);
-      window.dispatchEvent(new CustomEvent('webfuse-rpc-result', {
-        detail: {
-          id: id,
-          status: 'error',
-          error: errorMsg
-        }
-      }));
-    };
-
-    executeEffect()
-      .then(function(result) {
-        console.log('[ElevenLabs] Effect complete');
-        postResult(result);
-      })
-      .catch(function(error) {
-        console.error('[ElevenLabs] Effect error:', error);
-        postError(error.message);
-      });
-  })();
+// Register the rotate_page function when RPC extension is ready
+waitForRpc().then(function() {
+  window.webfuse.rpc.register('rotate_page', rotatePage);
+  console.log('[ElevenLabs] rotate_page registered via window.webfuse.rpc.register()');
 });
