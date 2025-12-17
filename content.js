@@ -7,8 +7,13 @@
 
 console.log('[ElevenLabs] Content script loaded');
 
-// Wires/circuit image for the back of the page
-var BACK_IMAGE_URL = 'https://images.unsplash.com/photo-1683322499436-f4383dd59f5a?q=80&w=4507&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+// Create tiled "webfuse" SVG pattern - white text for server rack look (loads instantly)
+function createWebfusePattern() {
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="70" height="30">' +
+    '<text x="35" y="18" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="rgba(255,255,255,0.12)" transform="rotate(-15, 35, 15)">webfuse</text>' +
+    '</svg>';
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
 
 /**
  * Wait for the RPC extension to initialize
@@ -49,30 +54,27 @@ function rotatePage(params) {
     'pointer-events: none;' +
     'perspective: 1200px;';
 
-  // Create the backface element with wires image
-  // Black background as fallback, blue-purple gradient for empty areas
+  // Create the backface element - dark server rack look
   var backface = document.createElement('div');
   backface.id = '__elevenlabs_backface';
   backface.style.cssText =
     'position: absolute;' +
     'top: 0; left: 0;' +
     'width: 100%; height: 100%;' +
-    'background: linear-gradient(135deg, #1a1a2e 0%, #16213e 25%, #0f3460 50%, #533483 75%, #e94560 100%);' +
+    'background: linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 50%, #0d0d0d 100%);' +
     'backface-visibility: hidden;' +
     'transform: rotateY(180deg);';
 
-  // Create inner div for the wires image (on top of gradient)
-  var wiresImage = document.createElement('div');
-  wiresImage.style.cssText =
+  // Create tiled webfuse logo pattern overlay (white on dark)
+  var patternOverlay = document.createElement('div');
+  patternOverlay.style.cssText =
     'position: absolute;' +
     'top: 0; left: 0;' +
     'width: 100%; height: 100%;' +
-    'background-color: #000;' +
-    'background-image: url(' + BACK_IMAGE_URL + ');' +
-    'background-size: cover;' +
-    'background-position: center;';
+    'background-image: ' + createWebfusePattern() + ';' +
+    'background-repeat: repeat;';
 
-  backface.appendChild(wiresImage);
+  backface.appendChild(patternOverlay);
   container.appendChild(backface);
 
   // Inject animation styles
