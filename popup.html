@@ -39,11 +39,10 @@
       // Get agent ID from environment variable
       let agentId = '';
       try {
-        const manifest = browser.runtime.getManifest();
-        const envVar = manifest.env?.find(e => e.key === 'ELEVENLABS_AGENT_ID');
-        agentId = envVar?.value || '';
+        const env = browser.webfuseSession.env || {};
+        agentId = env.ELEVENLABS_AGENT_ID || '';
       } catch (e) {
-        console.warn('Could not get agent ID from manifest:', e);
+        console.warn('Could not get agent ID from env:', e);
       }
 
       if (!agentId) {
