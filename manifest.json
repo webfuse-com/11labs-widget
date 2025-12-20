@@ -23,6 +23,11 @@
   },
   "env": [
     {
+      "key": "ELEVENLABS_AGENT_ID",
+      "value": "",
+      "description": "ElevenLabs Conversational AI Agent ID (e.g., agent_xxxxx)"
+    },
+    {
       "key": "RPC_TOOLS",
       "value": [
         {"name": "rotate_page", "description": "Rotate the page"}
